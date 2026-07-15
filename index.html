@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commit Message Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- header -->
+    <header class="header">
+      <div class="header-left">
+        <h1>commit-poet</h1>
+        <span class="tagline">paste a diff, get a message that doesn't suck</span>
+      </div>
+      <button class="settings-btn" id="settingsBtn" title="API Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- settings modal -->
+    <div class="modal-overlay" id="settingsModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <button class="modal-close" id="closeSettings">&times;</button>
+        </div>
+        <div class="modal-body">
+          <label for="apiKey">Claude API Key</label>
+          <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off">
+          <p class="hint">Optional. Without a key, the generator uses smart heuristics to parse your diff and produce a reasonable commit message. With a key, Claude writes it for you.</p>
+          <button class="btn btn-primary" id="saveSettings">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- main content -->
+    <main class="main">
+      <div class="input-section">
+        <div class="input-header">
+          <label for="diffInput">Paste your git diff</label>
+          <span class="shortcut-hint">Cmd/Ctrl+Enter to generate</span>
+        </div>
+        <div class="diff-container" id="diffContainer">
+          <textarea id="diffInput" placeholder="$ git diff&#10;&#10;diff --git a/src/app.js b/src/app.js&#10;index 1234567..abcdefg 100644&#10;--- a/src/app.js&#10;+++ b/src/app.js&#10;@@ -42,7 +42,9 @@ function handleRequest(req, res) {&#10;-  const result = processData(req.body);&#10;+  const data = validateInput(req.body);&#10;+  if (!data) return res.status(400).json({ error: 'invalid input' });&#10;+  const result = processData(data);&#10;   res.json(result);&#10; }"></textarea>
+          <pre class="diff-highlight" id="diffHighlight"></pre>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="style-selector">
+          <label for="styleSelect">Style:</label>
+          <select id="styleSelect">
+            <option value="conventional">Conventional Commits</option>
+            <option value="professional">Professional</option>
+            <option value="terse">Terse</option>
+            <option value="funny">Funny</option>
+            <option value="haiku">Haiku</option>
+            <option value="dramatic">Overly Dramatic</option>
+          </select>
+        </div>
+        <button class="btn btn-generate" id="generateBtn">
+          <span class="btn-text">Generate</span>
+          <span class="btn-loading" hidden>
+            <span class="spinner"></span> Thinking...
+          </span>
+        </button>
+      </div>
+
+      <!-- output -->
+      <div class="output-section" id="outputSection" hidden>
+        <div class="output-header">
+          <span class="output-label">Generated Message</span>
+          <div class="output-actions">
+            <span class="method-badge" id="methodBadge"></span>
+            <button class="btn btn-copy" id="copyBtn" title="Copy to clipboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+        <div class="output-box" id="outputBox"></div>
+      </div>
+    </main>
+
+    <!-- history panel -->
+    <aside class="history-panel" id="historyPanel">
+      <div class="history-header">
+        <h3>History</h3>
+        <button class="btn btn-ghost" id="clearHistory" title="Clear history">Clear</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <p class="empty-state">No generations yet. Paste a diff and hit generate.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
